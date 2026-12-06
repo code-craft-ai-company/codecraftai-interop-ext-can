@@ -27,7 +27,7 @@ from ccai.interop.ext.can.canpresence import CanPresence
 VIRTUAL_INTERFACE = "virtual"
 
 # The presence monitor names its background thread; the fixture joins threads
-# by that name because CanPresence.stop() does not join them itself.
+# by that name as a backstop (CanPresence.stop() joins its own thread).
 PRESENCE_MONITOR_THREAD_NAME = "am-can-presence-mon"
 
 # In-process delivery is immediate, so these only bound how long a broken test

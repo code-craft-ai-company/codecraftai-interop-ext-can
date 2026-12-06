@@ -31,7 +31,7 @@ def test_scan_collapses_repeated_arbitration_id() -> None:
         testbase.assert_true(closed)
 
         detected = sorted(list(window.devices_found.keys()))
-        testbase.assert_equal(detected, [0x100, 0x200])
+        testbase.assert_equal(detected, [(0x100, False), (0x200, False)])
 
     return
 
@@ -78,7 +78,7 @@ def test_limit_to_filters_matching_devices() -> None:
         testbase.assert_equal(matching, [0x100])
 
         found = sorted(list(window.devices_found.keys()))
-        testbase.assert_equal(found, [0x100, 0x200, 0x300])
+        testbase.assert_equal(found, [(0x100, False), (0x200, False), (0x300, False)])
 
     return
 
@@ -118,7 +118,7 @@ def test_search_window_without_limit_closes_on_expiry() -> None:
 
         testbase.assert_true(closed)
         testbase.assert_false(window.is_active())
-        testbase.assert_true(0x111 in window.devices_found)
+        testbase.assert_true((0x111, False) in window.devices_found)
         testbase.assert_equal(window.matching_devices, {})
 
     return
