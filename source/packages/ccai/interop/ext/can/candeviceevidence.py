@@ -21,14 +21,24 @@ class CanDeviceEvidence:
     """
 
     def __init__(self, arbitration_id: int, timestamp: Optional[datetime] = None, 
-                 data: Optional[bytes] = None, is_extended_id: bool = False):
+                 data: Optional[bytes] = None, is_extended_id: bool = False,
+                 frame_timestamp: Optional[float] = None):
         """
             Initialize evidence.
+
+            :param arbitration_id: The arbitration id of the frame.
+            :param timestamp: The wall-clock time the frame was received; defaults to now.
+            :param data: The frame payload.
+            :param is_extended_id: Whether the frame carries a 29-bit id.
+            :param frame_timestamp: The raw timestamp python-can reported for the frame, in seconds.  Its
+                                    reference point depends on the interface (epoch time for socketcan and
+                                    virtual, time since adapter power-up for some hardware interfaces).
         """
         self._arbitration_id = arbitration_id
         self._timestamp = timestamp if timestamp else datetime.now()
         self._data = data
         self._is_extended_id = is_extended_id
+        self._frame_timestamp = frame_timestamp
 
     @property
     def arbitration_id(self) -> int:
@@ -38,6 +48,14 @@ class CanDeviceEvidence:
     def timestamp(self) -> datetime:
         return self._timestamp
         
+    @property
+    def frame_timestamp(self) -> Optional[float]:
+        """
+            The raw timestamp python-can reported for the frame, in seconds, or ``None``.  It is
+            interface dependent; use :attr:`timestamp` for the wall-clock receive time.
+        """
+        return self._frame_timestamp
+
     @property
     def data(self) -> Optional[bytes]:
         return self._data

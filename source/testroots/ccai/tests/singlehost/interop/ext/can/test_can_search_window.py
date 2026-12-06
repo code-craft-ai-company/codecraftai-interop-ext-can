@@ -197,7 +197,8 @@ def test_wait_after_close_returns_true_immediately() -> None:
 
 def test_add_evidence_keyed_by_arbitration_id() -> None:
     """
-        Evidence is stored under its arbitration id, and newer evidence replaces older.
+        Evidence is stored under its ``(arbitration_id, is_extended_id)`` key, and newer
+        evidence replaces older.
     """
     presence = make_presence()
     window = make_window(presence, LONG_WINDOW)
@@ -208,8 +209,8 @@ def test_add_evidence_keyed_by_arbitration_id() -> None:
     window.add_evidence(newer)
 
     found = window.devices_found
-    testbase.assert_equal(list(found.keys()), [0x10])
-    testbase.assert_true(found[0x10] is newer)
+    testbase.assert_equal(list(found.keys()), [(0x10, False)])
+    testbase.assert_true(found[(0x10, False)] is newer)
 
     return
 
@@ -225,7 +226,7 @@ def test_devices_found_returns_a_copy() -> None:
     found = window.devices_found
     found.clear()
 
-    testbase.assert_equal(list(window.devices_found.keys()), [0x10])
+    testbase.assert_equal(list(window.devices_found.keys()), [(0x10, False)])
 
     return
 

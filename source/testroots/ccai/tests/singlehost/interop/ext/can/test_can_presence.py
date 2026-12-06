@@ -165,19 +165,20 @@ def test_discovery_sees_frame_from_virtual_bus() -> None:
         testbase.assert_true(closed)
 
         found = window.devices_found
-        testbase.assert_true(0x123 in found)
+        testbase.assert_true((0x123, False) in found)
 
-        evidence = found[0x123]
+        evidence = found[(0x123, False)]
         testbase.assert_equal(bytes(evidence.data), b"\x01\x02")
         testbase.assert_false(evidence.is_extended_id)
 
     return
 
 
-def test_discovery_evidence_timestamp_comes_from_frame() -> None:
+def test_discovery_evidence_timestamp_is_receive_time_and_keeps_frame_stamp() -> None:
     """
-        The evidence timestamp is the frame's wire timestamp, which the virtual bus
-        stamps at send time, so it falls between the send and the check.
+        The evidence timestamp is the wall-clock time the frame was received, so it falls
+        between the send and the check; the frame's own wire stamp (which the virtual bus
+        sets to epoch seconds at send time) is kept unchanged in ``frame_timestamp``.
     """
     with VirtualCanBus() as vbus:
         presence = vbus.create_presence(start=True)
@@ -189,9 +190,11 @@ def test_discovery_evidence_timestamp_comes_from_frame() -> None:
         window.wait(timeout=WAIT_TIMEOUT)
         after = datetime.now()
 
-        evidence = window.devices_found[0x123]
+        evidence = window.devices_found[(0x123, False)]
         testbase.assert_true(before <= evidence.timestamp)
         testbase.assert_true(evidence.timestamp <= after)
+        testbase.assert_true(before.timestamp() <= evidence.frame_timestamp)
+        testbase.assert_true(evidence.frame_timestamp <= after.timestamp())
 
     return
 
@@ -210,7 +213,7 @@ def test_discovery_records_extended_id_frame() -> None:
         closed = window.wait(timeout=WAIT_TIMEOUT)
         testbase.assert_true(closed)
 
-        evidence = window.devices_found[0x12345678]
+        evidence = window.devices_found[(0x12345678, True)]
         testbase.assert_true(evidence.is_extended_id)
 
     return
@@ -232,7 +235,7 @@ def test_discovery_keeps_latest_evidence_for_repeated_id() -> None:
         closed = window.wait(timeout=WAIT_TIMEOUT)
         testbase.assert_true(closed)
 
-        evidence = window.devices_found[0x100]
+        evidence = window.devices_found[(0x100, False)]
         testbase.assert_equal(bytes(evidence.data), b"\x02")
 
     return
